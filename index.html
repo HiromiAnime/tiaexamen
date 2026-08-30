@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz DOP 11-26 (100 Preguntas)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rosa-fondo1: #FFE3EF;
+    --rosa-fondo2: #FFD1E3;
+    --rosa-fuerte: #FF5FA2;
+    --rosa-medio: #FF8FC4;
+    --rosa-suave: #FFD6E8;
+    --morado-uva: #C86FC9;
+    --blanco-crema: #FFF8FB;
+    --texto-oscuro: #7A2E55;
+    --exito: #7ED6A5;
+    --error: #FF7A9C;
+    --sombra: rgba(255, 95, 162, 0.25);
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Quicksand', sans-serif;
+    color: var(--texto-oscuro);
+    background: linear-gradient(160deg, var(--rosa-fondo1) 0%, var(--rosa-fondo2) 55%, #FFC9E0 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  .app{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width: 560px;
+  }
+
+  .marca{
+    text-align:center;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size: 26px;
+    color: var(--rosa-fuerte);
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 0 #fff;
+  }
+  .marca span{ color: var(--morado-uva); }
+
+  .tarjeta{
+    background: var(--blanco-crema);
+    border-radius: 32px;
+    padding: 32px 28px 28px;
+    box-shadow: 0 20px 45px var(--sombra), 0 2px 0 #fff inset;
+    border: 3px solid #fff;
+    position: relative;
+    overflow:hidden;
+  }
+
+  .tarjeta::before{
+    content:"";
+    position:absolute;
+    top:-60px; right:-60px;
+    width:160px; height:160px;
+    background: var(--rosa-suave);
+    border-radius:50%;
+    opacity:0.6;
+  }
+
+  .progreso{
+    display:flex;
+    justify-content:center;
+    flex-wrap: wrap; 
+    gap: 3px;
+    margin-bottom: 22px;
+    position:relative;
+  }
+  .progreso .punto{
+    width: 6px; height: 6px;
+    border-radius:50%;
+    background: var(--rosa-suave);
+    transition: all .3s ease;
+  }
+  .progreso .punto.activo{
+    background: var(--rosa-fuerte);
+    transform: scale(1.4);
+  }
+  .progreso .punto.hecho{
+    background: var(--morado-uva);
+  }
+
+  .contador{
+    text-align:center;
+    font-size: 14px;
+    font-weight:700;
+    color: var(--morado-uva);
+    margin-bottom: 6px;
+    position:relative;
+  }
+
+  .pregunta{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align:center;
+    margin: 6px 0 26px;
+    color: var(--texto-oscuro);
+    position:relative;
+  }
+
+  .opciones{
+    display:flex;
+    flex-direction:column;
+    gap: 12px;
+    position:relative;
+  }
+
+  .opcion{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    background: #fff;
+    border: 2.5px solid var(--rosa-suave);
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-family:'Quicksand', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--texto-oscuro);
+    cursor:pointer;
+    text-align:left;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .opcion .letra{
+    flex:0 0 auto;
+    width: 30px; height: 30px;
+    border-radius:50%;
+    background: var(--rosa-suave);
+    color: var(--rosa-fuerte);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size: 14px;
+    transition: all .15s ease;
+  }
+
+  .opcion:hover:not(.bloqueada){
+    transform: translateY(-2px) scale(1.01);
+    border-color: var(--rosa-medio);
+    background: #FFF5FA;
+  }
+
+  .opcion.seleccionada{
+    border-color: var(--rosa-fuerte);
+    background: #FFEAF4;
+  }
+
+  .opcion.correcta{
+    border-color: var(--exito);
+    background: #EAFBF2;
+  }
+  .opcion.correcta .letra{ background: var(--exito); color:#fff; }
+
+  .opcion.incorrecta{
+    border-color: var(--error);
+    background: #FFEEF2;
+  }
+  .opcion.incorrecta .letra{ background: var(--error); color:#fff; }
+
+  .opcion.bloqueada{ cursor:default; }
+
+  .mensaje{
+    min-height: 26px;
+    text-align:center;
+    font-weight:700;
+    font-family:'Baloo 2', sans-serif;
+    font-size:15px;
+    margin-top: 16px;
+    transition: opacity .2s ease;
+  }
+  .mensaje.ok{ color: #3FAE7C; }
+  .mensaje.no{ color: var(--error); }
+
+  .acciones{
+    display:flex;
+    justify-content:center;
+    margin-top: 20px;
+    position:relative;
+  }
+
+  .btn-siguiente{
+    background: linear-gradient(135deg, var(--rosa-fuerte), var(--morado-uva));
+    color:#fff;
+    border:none;
+    padding: 13px 34px;
+    border-radius: 999px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size: 16px;
+    cursor:pointer;
+    box-shadow: 0 10px 20px var(--sombra);
+    opacity:0;
+    transform: translateY(8px);
+    pointer-events:none;
+    transition: all .25s ease;
+  }
+  .btn-siguiente.mostrar{
+    opacity:1;
+    transform: translateY(0);
+    pointer-events:auto;
+  }
+  .btn-siguiente:hover{ filter: brightness(1.06); transform: translateY(-2px); }
+  .btn-siguiente:active{ transform: translateY(0); }
+
+  .final{
+    text-align:center;
+    display:none;
+    position:relative;
+  }
+  .final.mostrar{ display:block; }
+  .final h2{
+    font-family:'Baloo 2', sans-serif;
+    color: var(--rosa-fuerte);
+    font-size: 24px;
+    margin: 6px 0;
+  }
+  .final p{ font-size:16px; font-weight:600; }
+  .final .puntaje{
+    font-family:'Baloo 2', sans-serif;
+    font-size: 42px;
+    color: var(--morado-uva);
+    margin: 10px 0;
+  }
+  .btn-reiniciar{
+    margin-top: 16px;
+    background: #fff;
+    border: 2.5px solid var(--rosa-fuerte);
+    color: var(--rosa-fuerte);
+    padding: 11px 28px;
+    border-radius: 999px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    cursor:pointer;
+    transition: all .2s ease;
+  }
+  .btn-reiniciar:hover{ background: var(--rosa-fuerte); color:#fff; }
+
+  @media (max-width: 420px){
+    .tarjeta{ padding: 26px 18px 22px; border-radius: 24px; }
+    .pregunta{ font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="marca">Quiz <span>DOP 11-26</span></div>
+
+  <div class="tarjeta">
+    <div id="vistaPregunta">
+      <div class="progreso" id="progreso"></div>
+      <div class="contador" id="contador"></div>
+      <div class="pregunta" id="textoPregunta"></div>
+      <div class="opciones" id="opciones"></div>
+      <div class="mensaje" id="mensaje"></div>
+      <div class="acciones">
+        <button class="btn-siguiente" id="btnSiguiente">Siguiente</button>
+      </div>
+    </div>
+
+    <div class="final" id="vistaFinal">
+      <h2 id="tituloFinal">¡Cuestionario completado!</h2>
+      <p>Tu puntaje fue:</p>
+      <div class="puntaje" id="puntajeFinal">0/0</div>
+      <p id="mensajeFinal"></p>
+      <button class="btn-reiniciar" id="btnReiniciar">Volver a intentar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Banco Maestro de 100 Preguntas
+  const rawData = [
+    {p:"De acuerdo con «ALCANCE», identifique la alternativa correcta.",o:["Los civiles simpatizantes del enemigo pueden convertirse en amenazas significativas para las operaciones","26- operaciones de defensa de la base deben operar al unísono para apoyar el establecimiento de la BSZ","La presente Doctrina Operacional puede ser empleada por todo el personal en servicio de la Fuerza Aérea","Negar - Negar significa impedir el posicionamiento del adversario para causar efectos sobre las fuerzas"],c:2},
+    {p:"Seleccione la afirmación correcta según el apartado «DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS».",o:["En consecuencia, el personal, las aeronaves, los equipos, las instalaciones y los lugares de operaciones, incluidas las misiones que realizan o apoyan son vulnerables a una amplia variedad de amenazas","Medidas pasivas Son aquellas medidas, cometidos y actividades que pretenden minimizar los efectos de las amenazas sobre los medios a disposición de la Fuerza para aumentar su grado de supervivencia","El control centralizado de los recursos para la FP y una ejecución descentralizada de las medidas de protección, son esenciales para la protección eficaz de nuestras fuerzas contra toda amenaza","Las abreviaturas y los términos empleados en la presente Doctrina Operacional se encuentran definidos en la Lista de Abreviaturas y en el Glosario de Términos respectivamente (Ver Anexos \"A\" y \"B\")"],c:3},
+    {p:"Seleccione la afirmación correcta según el apartado «FINALIDAD».",o:["Esta área de aplicación contempla todas las medidas activas y pasivas que tienen como objeto disuadir, prevenir, anular o reducir la efectividad de una actuación no convencional contra los elementos que constituyen la…","Valoración de Amenazas Para poder seleccionar el tipo de medidas de FP a aplicar es necesario realizar con anterioridad una identificación y evaluación de la amenaza, en base a la información e inteligencia disponibles","Proporcionar los principios fundamentales que unifiquen y orienten el pensamiento, lenguaje y acción relativa al planeamiento, organización, ejecución y comando y control de las acciones a seguir para la protección de…","Dado que es imposible adoptar todas las medidas deseables y proporcionar una protección de la fuerza completa con los medios y capacidades con los que se cuenta en cualquier situación, el Comandante debe priorizar las…"],c:2},
+    {p:"Seleccione la afirmación correcta según el apartado «OBJETO».",o:["Establecer la Doctrina Operacional de la Protección de la Fuerza. 2","Selección de los mejores materiales de protección en función del tipo","Medidas de protección de la intimidad de las personas, como charlas","La seguridad incluye las medidas a aplicar en las siguientes áreas"],c:0},
+    {p:"¿Cuál de las siguientes opciones corresponde al apartado «EFECTOS DE LA PROTECCIÓN DE LA FUERZAS»?",o:["9- a.- Protección en la Seguridad: Se define como el sistema organizado de medidas aplicadas en todos los niveles de mando cuyo objetivo es alcanzar y mantener un entorno operativo seguro en el ámbito de la Seguridad","- FPCON Charlie: Esta condición se aplica cuando ocurre un incidente terrorista o un acto hostil dentro del área de interés del Comandante, o se recibe información de inteligencia que indica que es probable un","- Detectar: Deben desarrollarse medidas para identificar la presencia de un objeto o un suceso de posible interés militar, ya sea una amenaza o un peligro. La detección puede producirse mediante la observación de la…","Seguridad en el Personal. Esta área funcional comprende el desarrollo de las medidas encaminadas a comprobar el adecuado grado de fiabilidad, honradez y lealtad de las personas para ocupar un puesto determinado"],c:2},
+    {p:"Según el texto, ¿qué describe correctamente el concepto «Activas»?",o:["una actividad del proceso de planificación operativa que tiene dos objetivos: determina la naturaleza de la misión y confirma los resultados a alcanzar","la expresión de una posible pérdida que puede llevar al fracaso de la misión, muerte, lesiones o daños debido a una amenaza o peligro que aprovecha una vulnerabilidad","aquellas medidas, cometidos y actividades para evitar, prevenir, anular o reducir la efectividad de un ataque enemigo y protegerse de las amenazas existentes","la formación en técnicas básicas de combate en tierra (por ejemplo, familiarización con las armas, atención táctica de bajas en combate, etc.), y"],c:2},
+    {p:"Según el texto, ¿qué describe correctamente el concepto «La Protección de la Fuerza (FP)»?",o:["el impacto en el éxito de la misión, en términos","el ámbito en el que se centra la protección","la posibilidad de que ocurra un evento causado","las medidas a aplicar en las siguientes áreas"],c:1},
+    {p:"Según el texto, ¿qué describe correctamente el concepto «El adiestramiento»?",o:["la formación en técnicas básicas de combate en tierra (por ejemplo, familiarización con las armas, atención táctica de bajas en combate, etc.), y","una actividad del proceso de planificación operativa que tiene dos objetivos: determina la naturaleza de la misión y confirma los resultados a alcanzar","medidas para restaurar la capacidad operativa esencial, proteger la salud y la seguridad, así como proporcionar ayuda de emergencia","aquellas medidas, cometidos y actividades para evitar, prevenir, anular o reducir la efectividad de un ataque enemigo y protegerse de las amenazas existentes"],c:0},
+    {p:"De acuerdo con «MEDIOS DE PROTECCIÓN DE LA FUERZA», identifique la alternativa correcta.",o:["La protección de la fuerza proporciona una amplia estructura que conecta e incorpora varios elementos identificados como tareas y actividades incluidas en la función de protección","Las tácticas adversarias empleadas en un teatro pueden manifestarse en otras regiones, dando lugar a un aumento de las medidas de FP que pueden afectar a las operaciones en curso","FPCON Bravo: Esta condición se aplica cuando existe una amenaza mayor o más predecible de un ataque terrorista o acto hostil dirigido contra elementos y personal de la Fuerza Aérea","Los Comandantes en todos los niveles tienen la responsabilidad de proteger los medios de la Fuerza Aérea y deben comprender la base legal de sus responsabilidades y jurisdicciones"],c:0},
+    {p:"Según el texto, ¿qué describe correctamente el concepto «Comprender cómo funcionan las amenazas»?",o:["clave para mantener la iniciativa de una fuerza defensora","el primer paso para desarrollar un programa eficaz de FP","impredecibles y pueden presentarse en cualquier momento","el impacto en el éxito de la misión, en términos"],c:1},
+    {p:"De acuerdo con «5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA», identifique la alternativa correcta.",o:["Es un principio fundamental de todas las operaciones y acciones militares como medio para garantizar la capacidad de supervivencia de las fuerzas de un Comandante","Amenazas CBRNE - Un ataque o incidente CBRNE puede producirse mediante una acción bélica, un ataque terrorista o como resultado de un accidente militar o industrial","Por ello, requiere la aplicación de un conjunto de medidas preventivas que deben ser priorizadas de acuerdo con la misión, situación, riesgos, amenaza y escenario","La FP requiere una vigilancia continua por parte de los miembros de la Fuerza Aérea, y que la tecnología actúe para mejorar sus capacidades, no para sustituirlas"],c:2},
+    {p:"¿Cuál de las siguientes opciones corresponde al apartado «5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA»?",o:["- Derrotar - Derrotar rápidamente a un adversario es clave para mantener la iniciativa de una fuerza defensora","15- como las actividades indirectas de subversión, sabotaje, actividades de inteligencia y redes de evasión y escape","7- críticos, y realizar los ajustes necesarios de las medidas de FP manteniendo la correspondiente economía de esfuerzo","27- áreas en las que los recursos son susceptibles de sufrir acciones que puedan reducir o disminuir la eficacia operativa"],c:2},
+    {p:"¿Cuál de las siguientes opciones corresponde al apartado «ÁREAS DE APLICACIÓN DE PROTECCIÓN DE LA FUERZA»?",o:["Seguridad de medios CIS (Comunicaciones, Informática y Sistemas)","POVs, ROEs, procedimientos de mensajería, estados de alerta, etc","- Protección Sanitaria. d.- Defensa NBC e.- Protección Funcional","Probabilidad. - Es la posibilidad de que ocurra un evento causado"],c:2},
+    {p:"¿Cuál de las siguientes opciones corresponde al apartado «ESTRUCTURA OPERATIVA DE LA FUERZA»?",o:["- FPCON Charlie: Esta condición se aplica cuando ocurre un incidente terrorista o un acto hostil dentro del área de interés del Comandante, o se recibe información de inteligencia que indica que es probable un","Seguridad en el Personal. Esta área funcional comprende el desarrollo de las medidas encaminadas a comprobar el adecuado grado de fiabilidad, honradez y lealtad de las personas para ocupar un puesto determinado","- Alas Aéreas En tiempo de paz, las Alas Aéreas tienen la responsabilidad de proteger a las unidades que están bajo su mando y aquellas otras que se despliegan dentro del área de su responsabilidad para hacer frente a…","9- a.- Protección en la Seguridad: Se define como el sistema organizado de medidas aplicadas en todos los niveles de mando cuyo objetivo es alcanzar y mantener un entorno operativo seguro en el ámbito de la Seguridad"],c:2},
+    {p:"¿Qué afirmación coincide con lo señalado en «ESTRUCTURA OPERATIVA DE LA FUERZA»?",o:["Componente Aéreo de la Fuerza Conjunta (JFAC) Un Oficial General ejercerá las funciones de Comandante del Componente Aéreo de la Fuerza Conjunta (JFACC) y contará con medios y recursos para cumplir las misiones que le…","Los objetivos principales de una evaluación eficaz de la criticidad son identificar los activos clave, determinar si las funciones críticas pueden duplicarse, identificar los recursos necesarios para la duplicación y…","La Protección de la Fuerza comprende las siguientes actividades: seguridad, contrainteligencia, actividades de ingenieros, defensa pasiva, recuperación de personal, protección sanitaria, y defensa nuclear, químico, y…","Sus actividades se basan en una acertada identificación de las amenazas, que permitirán hacer un adecuado análisis del riesgo a que estará sometida la Fuerza y que habrá que mitigar mediante el planeamiento y ejecución…"],c:0},
+    {p:"De acuerdo con «RELACIONES DE COMANDO», identifique la alternativa correcta.",o:["Los esfuerzos de FP conservan el potencial de combate salvaguardando sus fuerzas y la capacidad de la misión mediante el logro de efectos predeterminados","Gestión de Riesgos La FP se logra gestionando, identificando y reduciendo los riesgos para los activos aeroespaciales al nivel aceptable para el Comandante","Estos ataques pueden causar trastornos significativos a las operaciones militares, así como al funcionamiento ordenado de los gobiernos y servicios locales","Con la Comandancia General El Comandante General de la Fuerza Aérea es responsable de orientar la organización, instrucción y equipamiento de las fuerzas"],c:3},
+    {p:"Seleccione la afirmación correcta según el apartado «RESPONSABILIDAD DEL COMANDO».",o:["Estos niveles de amenaza ayudan a realizar evaluaciones de riesgo, así como a llevar a cabo la planificación de la FP","15- como las actividades indirectas de subversión, sabotaje, actividades de inteligencia y redes de evasión y escape","Para garantizar una respuesta amplia e integrada, las responsabilidades de mando en materia de FP deben estar claras","Las tareas y actividades que el personal militar emplea para preservar el potencial de combate de la Institución son"],c:2},
+    {p:"Según el texto, ¿qué describe correctamente el concepto «Los comandantes»?",o:["esencial para detectar, evaluar, negar y responder a las amenazas que afectan a las operaciones","también un componente clave de la FP y se espera su cumplimiento por parte de todo el personal militar","los directos responsables de proteger a la fuerza dentro de sus Áreas de Responsabilidad (AOR)","responsables de reconocer las amenazas a una misión durante todo el tiempo que esta dure"],c:2},
+    {p:"De acuerdo con «1.- ESPECTRO DE AMENAZAS A LA PROTECCIÓN DE LA FUERZA», identifique la alternativa correcta.",o:["El proceso para la FP, es un ciclo dinámico de actividades alimentado por un entorno cambiante donde los niveles de amenazas y peligros, así como el nivel de riesgo aceptable, cambian constantemente en respuesta a la…","Las amenazas pueden provenir de terroristas o insurgentes, personas con información privilegiada, entidades criminales, entidades de inteligencia extranjeras, fuerzas militares opositoras u organizaciones extremistas…","Las amenazas de nivel II pueden consistir en atentados bien coordinados, pero a pequeña escala, atentados con artefactos explosivos improvisados (IED) y artefactos explosivos improvisados de guerra (VBIED), emboscadas,…","Para ello, las fuerzas enemigas recopilan información de inteligencia y llevan a cabo vigilancia física y otras actividades, proporcionando una ventana crítica dentro de la cual las actividades vigilantes de la CIFP…"],c:1},
+    {p:"¿Qué afirmación coincide con lo señalado en «1.- ESPECTRO DE AMENAZAS A LA PROTECCIÓN DE LA FUERZA»?",o:["La aplicación eficaz de barreras, obstáculos, sistemas de armas y tecnología contribuye a lograr la negación","Los Comandantes son responsables de reconocer las amenazas a una misión durante todo el tiempo que esta dure","El CIFP es esencial para detectar, evaluar, negar y responder a las amenazas que afectan a las operaciones","Para orientación sobre guerra electromagnética, consulte DOFA 1-42, Doctrina Operacional de Guerra Electronica"],c:1},
+    {p:"¿Qué afirmación coincide con lo señalado en «2.- TIPOS DE AMENAZAS»?",o:["Estas deben incluir acciones para contrarrestar los sistemas de pequeñas aeronaves no tripuladas (UAV)","Además de las amenazas conocidas, existe la paradoja de tener que hacer frente a amenazas desconocidas","11- y el potencial operativo de la Fuerza, contribuyendo de este modo a alcanzar el éxito de la misión","El apoyo activo de una parte de la población civil es clave para contrarrestar las amenazas de Nivel I"],c:1},
+    {p:"Seleccione la afirmación correcta según el apartado «2.- TIPOS DE AMENAZAS».",o:["Evaluación de criticidad La evaluación de criticidad identifica aquellos medios del poder aéreo que son esenciales para lograr el éxito de la misión","Con las Unidades Las Unidades deben dar impulso a los requerimientos de protección presentándolos al Comando de Operaciones sobre puntos en particular","Los tipos de amenazas que se enumeran a continuación proporcionan categorías generales; esta lista no es exhaustiva, pero puede utilizarse como guía","CBRNE : Armas Químicas, Biológicas, Radiológicas, Nucleares y de Alto Poder Explosivo (Chemistry, Biological,Radiological, Nuclear and High Explosive)"],c:2},
+    {p:"De acuerdo con «AMENAZAS A LA PROTECCIÓN DE LA FUERZA», identifique la alternativa correcta.",o:["Definición de estados de alerta, procedimientos de alerta, sistemas de","Un proceso de RM que apoye la FP puede constar de los siguientes elementos","Estas amenazas pueden infligir daños catastróficos con o sin previo aviso","FPCON : Condicion de Proteción de la Fuerza (Force Protection Condition)"],c:2},
+    {p:"Seleccione la afirmación correcta según el apartado «AMENAZAS A LA PROTECCIÓN DE LA FUERZA».",o:["Las amenazas abarcan desde actores de los diferentes Estados con toda la gama de armas convencionales y CBRNE lanzadas por medios sofisticados, hasta actores no estatales con métodos inventivos, artesanales y…","Además, las actividades que perturban las operaciones amigas pueden ser vistas favorablemente o apoyadas por gran parte de la población local por razones políticas, culturales o de otro tipo, lo que agrava la…","Cualquiera de estos grupos de personas puede amenazar los intereses de la Fuerza Aérea revelando información sensible o clasificada, mediante acciones que ayuden a grupos disidentes o mediante ataques físicos","30- La gestión de riesgos puede iniciarse una vez que se hayan determinado los activos que son críticos para el éxito de la misión; se han identificado sus amenazas, peligros y vulnerabilidades; y el riesgo de…"],c:0},
+    {p:"Seleccione la afirmación correcta según el apartado «NIVELES DE AMENAZA».",o:["Los diferentes materiales y agentes CBRNE se caracterizan por diversos grados de letalidad, persistencia y capacidad destructiva","Más bien, en el contexto de la protección de un sistema de sistemas, es la última línea de defensa contra un enemigo decidido","Existen tres niveles de amenaza, que requieren respuestas de seguridad para contrarrestarlos (mostrados en el cuadro siguiente)","En un entorno moderno, las amenazas a la FP continúan evolucionando y desafiando al personal, las instalaciones y los activos"],c:2},
+    {p:"¿Cuál de las siguientes opciones corresponde al apartado «CONDICIONES DE PROTECCIÓN DE LA FUERZA»?",o:["6- sobre el momento y el lugar del ataque. Las fuerzas FP juegan un papel crítico en retrasar a los adversarios el tiempo suficiente para contraatacar y recuperar la iniciativa","- Defensa de bases, seguridad física, programas antiterroristas, aplicación de la ley, y protección contra amenazas internas para proteger personal, bases e infraestructura","- FPCON Normal: Esta condición se aplica en todo momento ya que siempre existe en el mundo una amenaza general de ataques terroristas, actos hostiles u otras amenazas a la seguridad","Llevar a cabo operaciones de recuperación de personal. Para orientación sobre recuperación de personal, consulte DOFA 1-31 Doctrina Operacional de Operaciones de Recuperación de Personal"],c:2},
+    {p:"Según el texto, ¿qué describe correctamente el concepto «Las condiciones de protección de la fuerza (FPCON)»?",o:["información de inteligencia analizada de todas las fuentes que, cuando se integra o fusiona con otra información de FP, proporciona una evaluación de las amenazas a las misiones, personas o recursos de la Institución","operaciones basadas en la inteligencia que utilizan información procedente de múltiples fuentes de inteligencia y contrainteligencia que proporcionan un conocimiento táctico de la situación para prevenir o anticiparse a…","medidas de seguridad específicas promulgadas por el comandante después de considerar una variedad de factores, incluyendo el nivel de amenaza, los acontecimientos actuales que podrían aumentar el riesgo, las actividades…","un ciclo dinámico de actividades alimentado por un entorno cambiante donde los niveles de amenazas y peligros, así como el nivel de riesgo aceptable, cambian constantemente en respuesta a la misión, o cambios en la…"],c:2},
+    {p:"De acuerdo con «APOYO DE CONTRAINTELIGENCIA A LA PROTECCIÓN DE FUERZAS», identifique la alternativa correcta.",o:["Protección de la información mediante la seguridad del ciberespacio, la seguridad de las operaciones de la red de Información, las operaciones cibernéticas defensivas, las operaciones de contrainteligencia y el uso…","Gestión de las Consecuencias y Recuperación La gestión de consecuencias implica coordinar e implementar controles y medidas destinadas a mitigar el daño, la pérdida, las dificultades y el sufrimiento causados por un…","(CIFP) El apoyo de contrainteligencia a la protección de la fuerza (CIFP) es el empleo de las capacidades del sistema de Inteligencia para encontrar, fijar, rastrear y neutralizar amenazas enemigas a fin de crear un…","El proceso para la FP, es un ciclo dinámico de actividades alimentado por un entorno cambiante donde los niveles de amenazas y peligros, así como el nivel de riesgo aceptable, cambian constantemente en respuesta a la…"],c:2},
+    {p:"Seleccione la afirmación correcta según el apartado «APOYO DE CONTRAINTELIGENCIA A LA PROTECCIÓN DE FUERZAS».",o:["El CIFP es esencial para detectar, evaluar, negar y responder a las amenazas que afectan a las operaciones","Los comandantes deben reconocer la importancia de una comunicación eficaz para minimizar los riesgos de FP","Asimismo, estas medidas y procedimientos deberán asegurar la trazabilidad de la información que se protege","Pueden tener como objetivo individuos, grupos, instalaciones, sistemas de armas o sistemas de información"],c:0},
+    {p:"De acuerdo con «LA FUERZA», identifique la alternativa correcta.",o:["Evaluación de criticidad La evaluación de criticidad identifica aquellos medios del poder aéreo que son esenciales para lograr el éxito de la misión","La única naturaleza que el esfuerzo de la FP requiere, es ser coordinado e integrado en el más alto nivel y a través de todas las áreas funcionales","Amenaza convencional: Fuerzas militares regulares apoyadas por un gobierno reconocido, incluyendo fuerzas aéreas, terrestres, marítimas y espaciales","La inteligencia obtenida es un esfuerzo de colaboración entre inteligencia, contrainteligencia, fuerzas de seguridad, meteorología y comunicaciones"],c:3},
+    {p:"¿Qué afirmación coincide con lo señalado en «LA FUERZA»?",o:["FPCON Bravo: Esta condición se aplica cuando existe una amenaza mayor o más predecible de un ataque terrorista o acto hostil dirigido contra elementos y personal de la Fuerza Aérea","Mediante la colaboración, los Comandantes en todos los niveles obtienen una visión más precisa de las amenazas, lo que mejora la protección del personal, los recursos y la información","Todo el personal militar debe comprender los aspectos fundamentales de la FP para salvaguardar sus propias vidas y las de sus compañeros, así como los valiosos recursos de la Institución","La protección de la fuerza proporciona una amplia estructura que conecta e incorpora varios elementos identificados como tareas y actividades incluidas en la función de protección"],c:1},
+    {p:"De acuerdo con «1.- CLASIFICACIÓN SEGÚN EL ELEMENTO A PROTEGER», identifique la alternativa correcta.",o:["Al recopilar y analizar informes de actividades sospechosas, se pueden descubrir indicios y advertencias de actividades previas a un ataque, lo que permite una respuesta eficaz para frustrar o derrotar una amenaza…","Una evaluación continua de la amenaza permitirá al Comandante la adopción de las medidas adecuadas en cada momento, posibilitando la redistribución de los medios y la asignación de los recursos necesarios para la…","Las medidas, cometidas y actividades aplicadas para cada área de FP, se pueden identificar en una serie de categorías genéricas, según se relacionen con el elemento a proteger o el sistema empleado para tal fin","Además, las actividades que perturban las operaciones amigas pueden ser vistas favorablemente o apoyadas por gran parte de la población local por razones políticas, culturales o de otro tipo, lo que agrava la…"],c:2},
+    {p:"Seleccione la afirmación correcta según el apartado «PLANIFICACIÓN DE LA PROTECCIÓN DE LA FUERZA».",o:["Pueden ser los más difíciles de contrarrestar porque normalmente no forman parte de una fuerza o red enemiga establecida y sus acciones pueden ser aleatorias e impredecibles","La ejecución de la Protección de la Fuerza implica colaborar desde la perspectiva de FP a la dirección, la coordinación y el control de las actividades de la Fuerza Aérea","En esta área cobra especial importancia las medidas desarrolladas por las actividades de contrainteligencia, permitiendo prevenir la materialización del riesgo detectado","El personal militar debe ser consciente de las amenazas evaluadas y de los factores de FP en el entorno operativo en todo momento, ya sea en una guarnición o desplegados"],c:1},
+    {p:"Seleccione la afirmación correcta según el apartado «MILITARES».",o:["Por ejemplo, las amenazas a un aeródromo activo pueden extenderse mucho más allá del área designada como límite de la base","Amenaza de disturbios civiles - Esta amenaza refleja preocupaciones específicas de un país por la violencia de la población","Las fuerzas de defensa deben interceptar a los adversarios antes de que puedan alcanzar posiciones para lograr su objetivo","Puede ser necesario repetir el proceso de FP con parámetros revisados de misión, activo, amenaza, peligro y vulnerabilidad"],c:0},
+    {p:"¿Cuál de las siguientes opciones corresponde al apartado «OPERACIONES AÉREAS»?",o:["9- a.- Protección en la Seguridad: Se define como el sistema organizado de medidas aplicadas en todos los niveles de mando cuyo objetivo es alcanzar y mantener un entorno operativo seguro en el ámbito de la Seguridad","- FPCON Charlie: Esta condición se aplica cuando ocurre un incidente terrorista o un acto hostil dentro del área de interés del Comandante, o se recibe información de inteligencia que indica que es probable un","28- a.- Análisis de la misión La misión es una declaración clara y concisa de la tarea asignada. El análisis de la misión es una actividad del proceso de planificación operativa que tiene dos objetivos: determina la…","Seguridad en el Personal. Esta área funcional comprende el desarrollo de las medidas encaminadas a comprobar el adecuado grado de fiabilidad, honradez y lealtad de las personas para ocupar un puesto determinado"],c:2},
+    {p:"Seleccione la afirmación correcta según el apartado «LISTA DE ABREVIATURAS».",o:["UAV : Vehículo Aéreo no Tripulado (Unmanned Aerial Vehicle)","Llevar a cabo operaciones de recuperación de personal","BSZ : Zona de seguridad de la Base (Base Security Zone)","Proporcionar capacidades y servicios de EM y respuesta"],c:2},
+    {p:"Seleccione la afirmación correcta según el apartado «ANEXO “A”».",o:["Defensa CBRNE para minimizar los ataques e incidentes CBRNE. e.- Gestión de emergencias y respuesta","Una evaluación de criticidad es una valoración, tanto cuantitativo como cualitativo, de los activos","Incluyen actividades dirigidas frente a campañas de desinformación, propaganda y descrédito hostiles","JFACC : Comandante del Componente Aéreo de la Fuerza Conjunta (Joint Force Air Component Commander)"],c:3},
+    {p:"Según el texto, ¿qué describe correctamente el concepto «Medidas pasivas»?",o:["aquellas medidas, cometidos y actividades que pretenden minimizar los efectos de las amenazas sobre los medios a disposición de la Fuerza para aumentar su grado de supervivencia","aquellas medidas, cometidos y actividades para evitar, prevenir, anular o reducir la efectividad de un ataque enemigo y protegerse de las amenazas existentes","la expresión de una posible pérdida que puede llevar al fracaso de la misión, muerte, lesiones o daños debido a una amenaza o peligro que aprovecha una vulnerabilidad","aquellas medidas y actividades que, tras un ataque o riesgo materializado que produzcan una pérdida de operatividad, van a permitir, en el menor tiempo posible, que las operaciones continúen"],c:0},
+    {p:"¿Qué afirmación coincide con lo señalado en «ANEXO “B”»?",o:["Protección Sanitaria Engloba todas aquellas medidas sanitarias adoptadas para conservar y promover la salud física y mental del combatiente, mitigar o eliminar el impacto de enfermedades y lesiones no de combate,…","Una evaluación continua de la amenaza permitirá al Comandante la adopción de las medidas adecuadas en cada momento, posibilitando la redistribución de los medios y la asignación de los recursos necesarios para la…","La información recibida en cada nivel debe ser divulgada oportunamente (en el mismo nivel y entre niveles) con la finalidad de proteger al personal, material, instalaciones y actividades ante cualquier amenaza y en…","Seguridad de la Información Conjunto de medidas y procedimientos que permitan salvaguardar la información de actos hostiles, pérdidas o relevaciones no autorizadas, mediante la preservación de su confidencialidad,…"],c:3},
+    {p:"De acuerdo con «FUERZAS», identifique la alternativa correcta.",o:["La PF abarca una amplia gama de medidas y capacidades","UAV : Vehículo Aéreo no Tripulado (Unmanned Aerial Vehicle)","BSZ : Zona de seguridad de la Base (Base Security Zone)","EP : Protección Electrónica (Electronic Protection)"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Los esfuerzos de FP conservan el potencial de combate salvaguardando sus fuerzas y la capacidad de la misión mediante el logro de efectos predeterminados»?",o:["DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS","CONDICIONES DE PROTECCIÓN DE LA FUERZA","AMENAZAS A LA PROTECCIÓN DE LA FUERZA","EFECTOS DE LA PROTECCIÓN DE LA FUERZAS"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Los Comandantes deben adaptar los recursos y capacidades para lograr, como mínimo, los siguientes efectos de FP»?",o:["CONDICIONES DE PROTECCIÓN DE LA FUERZA","AMENAZAS A LA PROTECCIÓN DE LA FUERZA","DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS","EFECTOS DE LA PROTECCIÓN DE LA FUERZAS"],c:3},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «aquellas medidas, cometidos y actividades que pretenden minimizar los efectos de las amenazas sobre los medios a disposición de la Fuerza para aumentar su grado de supervivencia»?",o:["Pasivas","Gravedad","Activas","El CIFP"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Activas: Son aquellas medidas, cometidos y actividades para evitar, prevenir, anular o reducir la efectividad de un ataque enemigo y protegerse de las amenazas existentes»?",o:["MEDIDAS DE PROTECCIÓN DE LA FUERZA","DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS","ESTRUCTURA OPERATIVA DE LA FUERZA","MEDIOS DE PROTECCIÓN DE LA FUERZA"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Es un principio fundamental de todas las operaciones y acciones militares como medio para garantizar la capacidad de supervivencia de las fuerzas de un Comandante»?",o:["5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA","CONDICIONES DE PROTECCIÓN DE LA FUERZA","PLANIFICACIÓN DE LA PROTECCIÓN DE LA FUERZA","INTRODUCCIÓN A LA PROTECCIÓN DE LA FUERZA"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Todo el personal militar debe comprender los aspectos fundamentales de la FP para salvaguardar sus propias vidas y las de sus compañeros, así como los valiosos recursos de la Institución»?",o:["PARTICIPACIÓN DEL PERSONAL EN LA PROTECCIÓN DE LA FUERZA","1.- ESPECTRO DE AMENAZAS A LA PROTECCIÓN DE LA FUERZA","1.- CLASIFICACIÓN SEGÚN EL ELEMENTO A PROTEGER","APOYO DE CONTRAINTELIGENCIA A LA PROTECCIÓN DE FUERZAS"],c:0},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «la recopilación de inteligencia; la concienciación y la información por parte de todo el personal militar en servicio y fuera de servicio; la detección de amenazas y la protección frente a ellas; las mejoras de la seguridad…»?",o:["Derrotar - Derrotar rápidamente a un adversario","La experiencia funcional necesaria para ello","La prioridad de la gestión de consecuencias","La seguridad de las operaciones (OPSEC)"],c:1},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «impredecibles y pueden presentarse en cualquier momento»?",o:["La gestión de consecuencias","Una evaluación de criticidad","Evaluación de riesgos El riesgo","Las amenazas a la Institución"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Las tareas y actividades que el personal militar emplea para preservar el potencial de combate de la Institución son»?",o:["MEDIOS DE PROTECCIÓN DE LA FUERZA","MEDIDAS DE PROTECCIÓN DE LA FUERZA","ESTRUCTURA OPERATIVA DE LA FUERZA","DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Priorización La FP ha de equilibrar la necesidad de preservar la capacidad operativa de la Fuerza con la de proporcionar el más alto grado de protección a todos los elementos de esta»?",o:["INTRODUCCIÓN A LA PROTECCIÓN DE LA FUERZA","5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA","EFECTOS DE LA PROTECCIÓN DE LA FUERZAS","PLANIFICACIÓN DE LA PROTECCIÓN DE LA FUERZA"],c:1},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «impedir el posicionamiento del adversario para causar efectos sobre las fuerzas»?",o:["Probabilidad","Los comandantes","La seguridad","Negar - Negar"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «La Protección de la Fuerza persigue el equilibrio entre la seguridad y el cumplimiento de la misión»?",o:["1.- CLASIFICACIÓN SEGÚN EL ELEMENTO A PROTEGER","PLANIFICACIÓN DE LA PROTECCIÓN DE LA FUERZA","5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA","ÁREAS DE APLICACIÓN DE PROTECCIÓN DE LA FUERZA"],c:3},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «las medidas a aplicar en las siguientes áreas»?",o:["Medidas pasivas","Negar - Negar","Probabilidad","La seguridad"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «El JFACC dependerá operativa y administrativamente del JFC y estará al mismo nivel que los Comandantes de los Componentes Terrestre y Marítimo»?",o:["AMENAZAS A LA PROTECCIÓN DE LA FUERZA","ESTRUCTURA OPERATIVA DE LA FUERZA","MEDIOS DE PROTECCIÓN DE LA FUERZA","MEDIDAS DE PROTECCIÓN DE LA FUERZA"],c:1},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «El CG-FAP ejerce el control sobre el programa de protección, entrenamiento, reclutamiento, efectivos y desarrollo de la política de protección»?",o:["RELACIONES DE COMANDO","GLOSARIO DE TÉRMINOS","2.- TIPOS DE AMENAZAS","LISTA DE ABREVIATURAS"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «La integración de todos los aspectos de la FP debe permitir a los Comandantes reaccionar rápidamente ante las amenazas»?",o:["LISTA DE ABREVIATURAS","RELACIONES DE COMANDO","ESTRUCTURA OPERATIVA DE LA FUERZA","RESPONSABILIDAD DEL COMANDO"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Las amenazas enemigas adoptan muchas formas e incluyen cualquier combinación de tipos de amenaza»?",o:["NIVELES DE AMENAZA","OPERACIONES AÉREAS","GLOSARIO DE TÉRMINOS","LISTA DE ABREVIATURAS"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Las FPCON están dispuestas en un orden graduado que va de FPCON Normal a FPCON Delta»?",o:["EFECTOS DE LA PROTECCIÓN DE LA FUERZAS","CONDICIONES DE PROTECCIÓN DE LA FUERZA","DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS","AMENAZAS A LA PROTECCIÓN DE LA FUERZA"],c:1},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Los mandos de todos los niveles pueden aumentar o disminuir las FPCON en función de las condiciones locales, la información sobre amenazas específicas o las directrices del cuartel general superior»?",o:["DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS","EFECTOS DE LA PROTECCIÓN DE LA FUERZAS","CONDICIONES DE PROTECCIÓN DE LA FUERZA","AMENAZAS A LA PROTECCIÓN DE LA FUERZA"],c:2},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «operaciones basadas en la inteligencia que utilizan información procedente de múltiples fuentes de inteligencia y contrainteligencia que proporcionan un conocimiento táctico de la situación para prevenir o anticiparse a los…»?",o:["Las CIFP","Activas","El CIFP","Gravedad"],c:0},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «información de inteligencia analizada de todas las fuentes que, cuando se integra o fusiona con otra información de FP, proporciona una evaluación de las amenazas a las misiones, personas o recursos de la Institución»?",o:["Las condiciones de protección de la fuerza (FPCON)","Derrotar - Derrotar rápidamente a un adversario","INTELIGENCIA DE PROTECCIÓN DE FUERZAS (FPI) La FPI","La experiencia funcional necesaria para ello"],c:2},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Esta clasificación incluye los siguientes conjuntos de medidas»?",o:["5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA","PLANIFICACIÓN DE LA PROTECCIÓN DE LA FUERZA","ÁREAS DE APLICACIÓN DE PROTECCIÓN DE LA FUERZA","1.- CLASIFICACIÓN SEGÚN EL ELEMENTO A PROTEGER"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Conlleva acciones que implican el conocimiento y entendimiento de la situación, identificando potenciales situaciones de riesgo derivadas de las amenazas identificadas, la gestión continua de dichos riesgos, la supervisión y…»?",o:["PLANIFICACIÓN DE LA PROTECCIÓN DE LA FUERZA","5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA","1.- CLASIFICACIÓN SEGÚN EL ELEMENTO A PROTEGER","INTRODUCCIÓN A LA PROTECCIÓN DE LA FUERZA"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Debido a que las amenazas a las operaciones pueden provenir de una amplia gama de fuentes, la perspectiva del personal militar requiere que se planifiquen la FP en términos amplios»?",o:["ANEXO “A”","ANEXO “B”","MILITARES","FINALIDAD"],c:2},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «el límite físico y lógico de la base»?",o:["La Protección de la Fuerza (FP)","Las amenazas a la Institución","Perímetro de la Base El perímetro","Evaluación de riesgos El riesgo"],c:2},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «El proceso para la FP, es un ciclo dinámico de actividades alimentado por un entorno cambiante donde los niveles de amenazas y peligros, así como el nivel de riesgo aceptable, cambian constantemente en respuesta a la misión, o…»?",o:["LISTA DE ABREVIATURAS","GLOSARIO DE TÉRMINOS","NIVELES DE AMENAZA","OPERACIONES AÉREAS"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «El proceso de FP consta de nueve etapas secuenciales e iterativas construidas en torno a la evaluación de amenazas, vulnerabilidades y riesgos»?",o:["NIVELES DE AMENAZA","OPERACIONES AÉREAS","GLOSARIO DE TÉRMINOS","RELACIONES DE COMANDO"],c:1},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «la posibilidad de que ocurra un evento causado»?",o:["Probabilidad","Negar - Negar","Los comandantes","La seguridad"],c:0},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «restaurar las operaciones esenciales»?",o:["Derrotar - Derrotar rápidamente a un adversario","La experiencia funcional necesaria para ello","La seguridad de las operaciones (OPSEC)","La prioridad de la gestión de consecuencias"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «CAOC : Centro de Operaciones Aéreo Combinado (Combined Air and Space Operations Center)»?",o:["2.- TIPOS DE AMENAZAS","GLOSARIO DE TÉRMINOS","RELACIONES DE COMANDO","LISTA DE ABREVIATURAS"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «JFC : Comandante de la Fuerza Conjunta (Joint Force Commander)»?",o:["ANEXO “A”","MILITARES","FINALIDAD","ANEXO “B”"],c:0},
+    {p:"¿A qué concepto corresponde la siguiente descripción: «aquellas medidas y actividades que, tras un ataque o riesgo materializado que produzcan una pérdida de operatividad, van a permitir, en el menor tiempo posible, que las operaciones continúen»?",o:["La evaluación de amenazas","La inteligencia obtenida","El análisis de la misión","Medidas de recuperación"],c:3},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Caveat Restricciones o limitaciones nacionales sobre el empleo de las fuerzas y/o medios en las operaciones militares que se encuentra transferido el OPCOM u OPCON»?",o:["GLOSARIO DE TÉRMINOS","2.- TIPOS DE AMENAZAS","RELACIONES DE COMANDO","LISTA DE ABREVIATURAS"],c:0},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Además, deberán asegurar la trazabilidad de la información que se protege»?",o:["FINALIDAD","ANEXO “A”","ANEXO “B”","LA FUERZA"],c:2},
+    {p:"¿En qué apartado se desarrolla la siguiente afirmación: «Estas líneas de esfuerzo adicionales están incorporadas en toda la doctrina conjunta y del Servicio, así como en la política que delinea los programas y actividades en apoyo del esfuerzo general de PF para la fuerza conjunta»?",o:["FUERZAS","ANEXO “B”","OBJETO","ALCANCE"],c:0},
+    {p:"¿Cuál de las siguientes opciones NO corresponde al apartado «EFECTOS DE LA PROTECCIÓN DE LA FUERZAS»?",o:["6- sobre el momento y el lugar del ataque. Las fuerzas FP juegan un papel crítico en retrasar a los adversarios el tiempo suficiente para contraatacar y recuperar la iniciativa","- FPCON Normal: Esta condición se aplica en todo momento ya que siempre existe en el mundo una amenaza general de ataques terroristas, actos hostiles u otras amenazas a la seguridad","- Derrotar - Derrotar rápidamente a un adversario es clave para mantener la iniciativa de una fuerza defensora","- Detectar: Deben desarrollarse medidas para identificar la presencia de un objeto o un suceso de posible interés militar, ya sea una amenaza o un peligro. La detección puede producirse mediante la observación de la…"],c:1},
+    {p:"Con relación a «MEDIDAS DE PROTECCIÓN DE LA FUERZA», identifique la afirmación que no guarda concordancia con el texto.",o:["Las medidas a aplicar para elevar la Protección de la Fuerza según el fin que persiguen se pueden clasificar en activas y pasivas","Activas: Son aquellas medidas, cometidos y actividades para evitar, prevenir, anular o reducir la efectividad de un ataque enemigo y protegerse de las amenazas existentes","La única naturaleza que el esfuerzo de la FP requiere, es ser coordinado e integrado en el más alto nivel y a través de todas las áreas funcionales","Este tipo de medidas deben de aplicarse de acuerdo al tipo de actividades que se deben realizar para el cumplimiento de la misión, a las Reglas de Enfrentamiento (ROE) y a los Procedimientos Operativos Vigentes (POV) en…"],c:2},
+    {p:"Con relación a «MEDIOS DE PROTECCIÓN DE LA FUERZA», identifique la afirmación que no guarda concordancia con el texto.",o:["Defensa de bases, seguridad física, programas antiterroristas, aplicación de la ley, y protección contra amenazas internas para proteger personal, bases e infraestructura","Estas deben incluir acciones para contrarrestar los sistemas de pequeñas aeronaves no tripuladas (UAV)","Planeamiento para su integración y apoyo como tarea asignada","Protección de la información mediante la seguridad del ciberespacio, la seguridad de las operaciones de la red de Información, las operaciones cibernéticas defensivas, las operaciones de contrainteligencia y el uso…"],c:2},
+    {p:"¿Cuál de las siguientes opciones NO corresponde al apartado «5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA»?",o:["7- críticos, y realizar los ajustes necesarios de las medidas de FP manteniendo la correspondiente economía de esfuerzo","- Flexibilidad El grado y medidas de FP deben ser lo suficientemente flexibles, debido a los recursos limitados con lo que cuenta la Institución, por lo que deben ser capaces de responder rápidamente a los cambios y…","- Interoperabilidad Dada la posibilidad de operar tanto de manera conjunta como combinada es necesario que exista la mayor interoperabilidad posible en cuestiones de protección de la fuerza con la finalidad de…","Seguridad de medios CIS (Comunicaciones, Informática y Sistemas)"],c:3},
+    {p:"Con relación a «ESTRUCTURA OPERATIVA DE LA FUERZA», identifique la afirmación que no guarda concordancia con el texto.",o:["Planeamiento para su integración y apoyo como tarea asignada","El JFACC dependerá operativa y administrativamente del JFC y estará al mismo nivel que los Comandantes de los Componentes Terrestre y Marítimo","Un elemento importante dentro de esta estructura organizacional la constituye el Centro de Operaciones Aéreas Conjuntas (CAOC) desde donde se planea y ejecuta la realización de operaciones diarias y se efectivizan las…","Por ello, la coordinación es especialmente relevante para las unidades cuyas actividades se realizan en diversas zonas de responsabilidad"],c:3},
+    {p:"Con relación a «RELACIONES DE COMANDO», identifique la afirmación que no guarda concordancia con el texto.",o:["Los mandos de todos los niveles pueden aumentar o disminuir las FPCON en función de las condiciones locales, la información sobre amenazas específicas o las directrices del cuartel general superior","Con la Comandancia General El Comandante General de la Fuerza Aérea es responsable de orientar la organización, instrucción y equipamiento de las fuerzas","La función primaria del CG-FAP descansa en la asignación de fuerzas adicionales y los fondos necesarios para satisfacer los requerimientos de FP","Con las Unidades Las Unidades deben dar impulso a los requerimientos de protección presentándolos al Comando de Operaciones sobre puntos en particular"],c:0},
+    {p:"Con relación a «RESPONSABILIDAD DEL COMANDO», identifique la afirmación que no guarda concordancia con el texto.",o:["La estructura de comando y control debe permitirles orientar de manera rápida y eficaz los aspectos más importantes de la defensa pasiva y reaccionar rápidamente a las amenazas con medidas de protección defensivas (del…","Los Comandantes en todos los niveles tienen la responsabilidad de proteger los medios de la Fuerza Aérea y deben comprender la base legal de sus responsabilidades y jurisdicciones","Cualquier ataque, independientemente de su eficacia, puede interrumpir la capacidad de una base aérea para generar potencia aérea hasta que las fuerzas de defensa terrestres recuperen la ofensiva","La integración de todos los aspectos de la FP debe permitir a los Comandantes reaccionar rápidamente ante las amenazas"],c:2},
+    {p:"Con relación a «1.- ESPECTRO DE AMENAZAS A LA PROTECCIÓN DE LA FUERZA», identifique la afirmación que no guarda concordancia con el texto.",o:["Los Comandantes son responsables de reconocer las amenazas a una misión durante todo el tiempo que esta dure","Aunque las amenazas pueden ser exclusivas de un lugar en particular, el personal militar debe mantener una perspectiva amplia, conscientes de que no todas las amenazas se originarán dentro de sus respectivas áreas…","Los Comandantes deben ser capaces de mantener todas las medidas aplicables de FPCON Bravo indefinidamente y comprender que FPCON Bravo probablemente afectará las misiones y las operaciones de apoyo de la base durante la…","Las amenazas pueden provenir de terroristas o insurgentes, personas con información privilegiada, entidades criminales, entidades de inteligencia extranjeras, fuerzas militares opositoras u organizaciones extremistas…"],c:2},
+    {p:"¿Cuál de las siguientes opciones NO corresponde al apartado «2.- TIPOS DE AMENAZAS»?",o:["- Amenaza convencional: Fuerzas militares regulares apoyadas por un gobierno reconocido, incluyendo fuerzas aéreas, terrestres, marítimas y espaciales","15- como las actividades indirectas de subversión, sabotaje, actividades de inteligencia y redes de evasión y escape","- Amenaza delictiva - La actividad delictiva puede ayudar a predecir acciones futuras o proporcionar indicios y avisos anticipados de ataque","Medidas SIGINT y de ciberdefensa"],c:3},
+    {p:"Con relación a «NIVELES DE AMENAZA», identifique la afirmación que no guarda concordancia con el texto.",o:["Con la Comandancia General El Comandante General de la Fuerza Aérea es responsable de orientar la organización, instrucción y equipamiento de las fuerzas","El apoyo activo de una parte de la población civil es clave para contrarrestar las amenazas de Nivel I","Los civiles simpatizantes del enemigo pueden convertirse en amenazas significativas para las operaciones","Amenazas de Nivel I: Las amenazas típicas de Nivel I incluyen agentes enemigos y terroristas cuyas misiones principales se consideran el espionaje, el sabotaje y la subversión"],c:0},
+    {p:"Con relación a «APOYO DE CONTRAINTELIGENCIA A LA PROTECCIÓN DE FUERZAS», identifique la afirmación que no guarda concordancia con el texto.",o:["Estas actividades proporcionan una valiosa inteligencia que ayuda a las operaciones FP, permitiendo a las fuerzas de defensa de la base identificar, controlar y eliminar las amenazas","El CIFP es esencial para detectar, evaluar, negar y responder a las amenazas que afectan a las operaciones","Al recopilar y analizar informes de actividades sospechosas, se pueden descubrir indicios y advertencias de actividades previas a un ataque, lo que permite una respuesta eficaz para frustrar o derrotar una amenaza…","La evaluación de la criticidad identifica la criticidad relativa de los activos basándose en la criticidad de la misión, el impacto en la defensa nacional, la posibilidad de sustitución y el valor monetario"],c:3},
+    {p:"Con relación a «LA FUERZA», identifique la afirmación que no guarda concordancia con el texto.",o:["Mediante la colaboración, los Comandantes en todos los niveles obtienen una visión más precisa de las amenazas, lo que mejora la protección del personal, los recursos y la información","El enlace constante con los homólogos locales y las otras Instituciones también mejora la cooperación y la voluntad de compartir información, especialmente en situaciones de crisis","La estructura de comando y control debe permitirles orientar de manera rápida y eficaz los aspectos más importantes de la defensa pasiva y reaccionar rápidamente a las amenazas con medidas de protección defensivas (del…","La FPI es proactiva e impulsa las decisiones de FP en apoyo de la intención del Comandante"],c:2},
+    {p:"¿Cuál de las siguientes opciones NO corresponde al apartado «1.- CLASIFICACIÓN SEGÚN EL ELEMENTO A PROTEGER»?",o:["Seguridad de medios CIS (Comunicaciones, Informática y Sistemas)","Selección de los mejores materiales de protección en función del tipo","- Evaluación de riesgos El riesgo es la expresión de una posible pérdida que puede llevar al fracaso de la misión, muerte, lesiones o daños debido a una amenaza o peligro que aprovecha una vulnerabilidad. La evaluación…","Medidas de protección física frente a los efectos de la metralla,"],c:2},
+    {p:"¿Cuál de las siguientes opciones NO corresponde al apartado «MILITARES»?",o:["Definición de estados de alerta, procedimientos de alerta, sistemas de","- Analizar la vulnerabilidad de los recursos y activos mediante una evaluación de la vulnerabilidad. Esta evaluación debe abordar la amplia gama de amenazas físicas a la seguridad del personal y los recursos del…","- Priorización de activos y recursos mediante una evaluación de la criticidad. La evaluación de la criticidad identifica la criticidad relativa de los activos basándose en la criticidad de la misión, el impacto en la…","27- áreas en las que los recursos son susceptibles de sufrir acciones que puedan reducir o disminuir la eficacia operativa"],c:0},
+    {p:"Con relación a «ANEXO “A”», identifique la afirmación que no guarda concordancia con el texto.",o:["JFC : Comandante de la Fuerza Conjunta (Joint Force Commander)","La persistencia de las amenazas refleja el número y la intensidad de los conflictos en todo el mundo y las dificultades inherentes a enfrentarse, evaluar y superar los objetivos de los autores de las amenazas","JFACC : Comandante del Componente Aéreo de la Fuerza Conjunta (Joint Force Air Component Commander)","UAV : Vehículo Aéreo no Tripulado (Unmanned Aerial Vehicle)"],c:1},
+    {p:"A partir de la formulación detallada «Las medidas a aplicar para elevar la Protección de la Fuerza según el fin que persiguen se pueden clasificar en activas y pasivas», identifique el apartado específico que la sustenta.",o:["DEFINICIÓN DE ABREVIATURAS Y TÉRMINOS","MEDIOS DE PROTECCIÓN DE LA FUERZA","MEDIDAS DE PROTECCIÓN DE LA FUERZA","ESTRUCTURA OPERATIVA DE LA FUERZA"],c:2},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «MEDIOS DE PROTECCIÓN DE LA FUERZA»?",o:["- Protección de la información mediante la seguridad del ciberespacio, la seguridad de las operaciones… / - Defensa de bases, seguridad física, programas antiterroristas, aplicación de la ley, y protección…","- Protección de la información mediante la seguridad del ciberespacio, la seguridad de las operaciones… / - Interoperabilidad Dada la posibilidad de operar tanto de manera conjunta como combinada es necesario…","Instrucciones particulares / - Defensa de bases, seguridad física, programas antiterroristas, aplicación de la ley, y protección…","28- a.- Análisis de la misión La misión es una declaración clara y concisa de la tarea asignada. El… / Fortificaciones, bunkers, distancias de seguridad. También se"],c:0},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «5.- PRINCIPIOS DE PROTECCIÓN DE LA FUERZA»?",o:["- Interoperabilidad Dada la posibilidad de operar tanto de manera conjunta como combinada es necesario… / - Flexibilidad El grado y medidas de FP deben ser lo suficientemente flexibles, debido a los recursos…","- Identificación y Coordinación de la Zona de Defensa de la Base Para asegurar que los planificadores de… / - Flexibilidad El grado y medidas de FP deben ser lo suficientemente flexibles, debido a los recursos…","Selección de los mejores materiales de protección en función del tipo / - Protección Sanitaria. d.- Defensa NBC e.- Protección Funcional","- Interoperabilidad Dada la posibilidad de operar tanto de manera conjunta como combinada es necesario… / - Detectar: Deben desarrollarse medidas para identificar la presencia de un objeto o un suceso de…"],c:0},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «ÁREAS DE APLICACIÓN DE PROTECCIÓN DE LA FUERZA»?",o:["Seguridad de la organización / - Defensa CBRNE para minimizar los ataques e incidentes CBRNE. e.- Gestión de emergencias y respuesta","16- alternativos. Estas variables pueden influir en los niveles de concentración, áreas de contaminación… / Instrucciones particulares","Seguridad de la organización / Seguridad en el personal","Medidas de seguridad para prevenir la alteración intencionada de la / Seguridad en el personal"],c:2},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «ESTRUCTURA OPERATIVA DE LA FUERZA»?",o:["Medidas de protección física como chalecos de protección balística y / Planeamiento para su integración y apoyo como tarea asignada","POVs, ROEs, procedimientos de mensajería, estados de alerta, etc / Seguridad en las operaciones (OPSEC)","Entrenamiento para la FP / Planeamiento para su integración y apoyo como tarea asignada","Entrenamiento para la FP / Vacunaciones, charlas sobre enfermedades transmisibles, profilaxis,"],c:2},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «2.- TIPOS DE AMENAZAS»?",o:["Medidas contra propaganda y desinformación / - FPCON Normal: Esta condición se aplica en todo momento ya que siempre existe en el mundo una amenaza…","- Amenaza convencional: Fuerzas militares regulares apoyadas por un gobierno reconocido, incluyendo… / - Defensa CBRNE para minimizar los ataques e incidentes CBRNE. e.- Gestión de emergencias y respuesta","- Amenaza convencional: Fuerzas militares regulares apoyadas por un gobierno reconocido, incluyendo… / 16- alternativos. Estas variables pueden influir en los niveles de concentración, áreas de contaminación…","Clasificaciones de seguridad del personal, contraseñas, controles de / 16- alternativos. Estas variables pueden influir en los niveles de concentración, áreas de contaminación…"],c:2},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «CONDICIONES DE PROTECCIÓN DE LA FUERZA»?",o:["Instrucciones particulares / - FPCON Charlie: Esta condición se aplica cuando ocurre un incidente terrorista o un acto hostil dentro…","- Análisis y Gestión del Riesgo La FP debe de estar basada en la gestión de riesgo y no en la… / - Amenaza delictiva - La actividad delictiva puede ayudar a predecir acciones futuras o proporcionar…","- FPCON Normal: Esta condición se aplica en todo momento ya que siempre existe en el mundo una amenaza… / Clasificaciones de seguridad del personal, contraseñas, controles de","- FPCON Normal: Esta condición se aplica en todo momento ya que siempre existe en el mundo una amenaza… / - FPCON Charlie: Esta condición se aplica cuando ocurre un incidente terrorista o un acto hostil dentro…"],c:3},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «1.- CLASIFICACIÓN SEGÚN EL ELEMENTO A PROTEGER»?",o:["Definición de estados de alerta, procedimientos de alerta, sistemas de / Seguridad Física Abarca aquellas medidas desarrolladas para proteger al personal, equipo, suministros,…","- Derrotar - Derrotar rápidamente a un adversario es clave para mantener la iniciativa de una fuerza… / 8- depende, entre otros aspectos, del grado de equilibrio que se alcance entre la protección de la…","- Interoperabilidad Dada la posibilidad de operar tanto de manera conjunta como combinada es necesario… / Medidas de Protección Electrónica (EP) y OPSEC","Definición de estados de alerta, procedimientos de alerta, sistemas de / Medidas de Protección Electrónica (EP) y OPSEC"],c:3},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «MILITARES»?",o:["Clasificaciones de seguridad del personal, contraseñas, controles de / 8- depende, entre otros aspectos, del grado de equilibrio que se alcance entre la protección de la…","27- áreas en las que los recursos son susceptibles de sufrir acciones que puedan reducir o disminuir la… / - Priorización de activos y recursos mediante una evaluación de la criticidad. La evaluación de la…","Entrenamiento para la FP / - Priorización de activos y recursos mediante una evaluación de la criticidad. La evaluación de la…","27- áreas en las que los recursos son susceptibles de sufrir acciones que puedan reducir o disminuir la… / Selección de los mejores materiales de protección en función del tipo"],c:1},
+    {p:"¿Qué opción reúne únicamente elementos vinculados al apartado «OPERACIONES AÉREAS»?",o:["28- a.- Análisis de la misión La misión es una declaración clara y concisa de la tarea asignada. El… / Medidas de protección ante la utilización hostil del espectro","28- a.- Análisis de la misión La misión es una declaración clara y concisa de la tarea asignada. El… / Probabilidad. - Es la posibilidad de que ocurra un evento causado","- Defensa CBRNE para minimizar los ataques e incidentes CBRNE. e.- Gestión de emergencias y respuesta / Probabilidad. - Es la posibilidad de que ocurra un evento causado","Seguridad en las operaciones (OPSEC) / Llevar a cabo operaciones de recuperación de personal. Para orientación sobre recuperación de personal,…"],c:1}
+  ];
+
+  let preguntasJuego = [];
+  const letras = ["A", "B", "C", "D"];
+  let indiceActual = 0, puntaje = 0, respondida = false;
+
+  const elProgreso = document.getElementById("progreso"), elContador = document.getElementById("contador"), elTextoPregunta = document.getElementById("textoPregunta"), elOpciones = document.getElementById("opciones"), elMensaje = document.getElementById("mensaje"), btnSiguiente = document.getElementById("btnSiguiente"), vistaPregunta = document.getElementById("vistaPregunta"), vistaFinal = document.getElementById("vistaFinal");
+
+  function mezclar(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } }
+
+  function inicializar() {
+    preguntasJuego = JSON.parse(JSON.stringify(rawData));
+    preguntasJuego.forEach(q => {
+      q.op = q.o.map((txt, idx) => ({ t: txt, c: idx === q.c }));
+      mezclar(q.op);
+    });
+    mezclar(preguntasJuego);
+    indiceActual = 0; puntaje = 0; mostrarPregunta();
+  }
+
+  function pintarProgreso(){
+    elProgreso.innerHTML = "";
+    preguntasJuego.forEach((_, i) => {
+      const p = document.createElement("div");
+      p.className = "punto";
+      if(i < indiceActual) p.classList.add("hecho");
+      if(i === indiceActual) p.classList.add("activo");
+      elProgreso.appendChild(p);
+    });
+  }
+
+  function mostrarPregunta(){
+    respondida = false; 
+    const q = preguntasJuego[indiceActual];
+    pintarProgreso();
+    elContador.textContent = `Pregunta ${indiceActual + 1} de ${preguntasJuego.length}`;
+    
+    elTextoPregunta.textContent = q.p; 
+    
+    elMensaje.textContent = ""; elMensaje.className = "mensaje";
+    btnSiguiente.classList.remove("mostrar");
+    elOpciones.innerHTML = "";
+    
+    q.op.forEach((opcion, i) => {
+      const div = document.createElement("div");
+      div.className = "opcion";
+      div.innerHTML = `<span class="letra">${letras[i]}</span><span>${opcion.t}</span>`;
+      div.addEventListener("click", () => seleccionar(div, opcion.c));
+      elOpciones.appendChild(div);
+    });
+  }
+
+  function seleccionar(elemento, esCorrecta){
+    if(respondida) return; respondida = true;
+    const q = preguntasJuego[indiceActual];
+    const todas = document.querySelectorAll(".opcion");
+    todas.forEach(op => op.classList.add("bloqueada"));
+    if(esCorrecta){
+      elemento.classList.add("correcta"); elMensaje.textContent = "¡Correcto!"; elMensaje.classList.add("ok"); puntaje++;
+    } else {
+      elemento.classList.add("incorrecta"); elMensaje.textContent = "Ups, respuesta incorrecta."; elMensaje.classList.add("no");
+      q.op.forEach((op, idx) => { if(op.c) todas[idx].classList.add("correcta"); });
+    }
+    elemento.classList.add("seleccionada");
+    btnSiguiente.classList.add("mostrar");
+    btnSiguiente.textContent = (indiceActual === preguntasJuego.length - 1) ? "Ver resultado" : "Siguiente";
+  }
+
+  btnSiguiente.addEventListener("click", () => {
+    indiceActual++;
+    if(indiceActual < preguntasJuego.length) mostrarPregunta();
+    else {
+      vistaPregunta.style.display = "none"; vistaFinal.classList.add("mostrar");
+      document.getElementById("puntajeFinal").textContent = `${puntaje}/${preguntasJuego.length}`;
+      let p = puntaje / preguntasJuego.length, t, m;
+      if(p >= 0.9){ t = "¡Excepcional!"; m = "Tienes un dominio excelente del manual."; }
+      else if(p >= 0.6){ t = "¡Muy bien hecho!"; m = "Vas por buen camino, sigue repasando."; }
+      else { t = "¡A seguir practicando!"; m = "Revisa los conceptos e inténtalo de nuevo."; }
+      document.getElementById("tituloFinal").textContent = t; document.getElementById("mensajeFinal").textContent = m;
+    }
+  });
+
+  document.getElementById("btnReiniciar").addEventListener("click", () => {
+    vistaFinal.classList.remove("mostrar"); vistaPregunta.style.display = "block"; inicializar();
+  });
+
+  inicializar();
+</script>
+</body>
+</html>
